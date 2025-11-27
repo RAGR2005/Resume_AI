@@ -11,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { retryWithBackoff } from '@/ai/retry-handler';
 
 const ResumeRoastInputSchema = z.object({
   resumeText: z.string().describe('The text content of the resume to roast.'),
@@ -23,7 +24,10 @@ const ResumeRoastOutputSchema = z.object({
 export type ResumeRoastOutput = z.infer<typeof ResumeRoastOutputSchema>;
 
 export async function resumeRoast(input: ResumeRoastInput): Promise<ResumeRoastOutput> {
-  return resumeRoastFlow(input);
+  return retryWithBackoff(() => resumeRoastFlow(input), {
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+  });
 }
 
 const prompt = ai.definePrompt({

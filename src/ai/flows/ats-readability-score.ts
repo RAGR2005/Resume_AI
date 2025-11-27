@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { retryWithBackoff } from '@/ai/retry-handler';
 
 const ATSReadabilityInputSchema = z.object({
   resumeText: z.string().describe('The text content of the resume.'),
@@ -23,7 +24,10 @@ const ATSReadabilityOutputSchema = z.object({
 export type ATSReadabilityOutput = z.infer<typeof ATSReadabilityOutputSchema>;
 
 export async function analyzeResumeReadability(input: ATSReadabilityInput): Promise<ATSReadabilityOutput> {
-  return atsReadabilityScoreFlow(input);
+  return retryWithBackoff(() => atsReadabilityScoreFlow(input), {
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+  });
 }
 
 const prompt = ai.definePrompt({

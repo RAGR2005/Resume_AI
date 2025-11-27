@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { retryWithBackoff } from '@/ai/retry-handler';
 
 const ATSScoreAnalysisInputSchema = z.object({
   resumeText: z.string().describe('The text content of the resume.'),
@@ -25,7 +26,10 @@ const ATSScoreAnalysisOutputSchema = z.object({
 export type ATSScoreAnalysisOutput = z.infer<typeof ATSScoreAnalysisOutputSchema>;
 
 export async function analyzeResumeAgainstATS(input: ATSScoreAnalysisInput): Promise<ATSScoreAnalysisOutput> {
-  return atsScoreAnalysisFlow(input);
+  return retryWithBackoff(() => atsScoreAnalysisFlow(input), {
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+  });
 }
 
 const prompt = ai.definePrompt({

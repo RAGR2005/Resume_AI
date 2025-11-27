@@ -24,7 +24,7 @@ export function ResumeCritiqueTab({ resumeText, pdfFile }: ResumeCritiqueTabProp
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    import('pdfjs-dist/build/pdf').then(pdfjs => {
+    import('pdfjs-dist').then(pdfjs => {
       pdfjsRef.current = pdfjs;
       pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
     });

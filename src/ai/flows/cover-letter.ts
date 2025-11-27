@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { retryWithBackoff } from '@/ai/retry-handler';
 
 const CoverLetterInputSchema = z.object({
   resumeText: z.string().describe('The text content of the resume.'),
@@ -23,7 +24,10 @@ const CoverLetterOutputSchema = z.object({
 export type CoverLetterOutput = z.infer<typeof CoverLetterOutputSchema>;
 
 export async function generateCoverLetter(input: CoverLetterInput): Promise<CoverLetterOutput> {
-  return coverLetterFlow(input);
+  return retryWithBackoff(() => coverLetterFlow(input), {
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+  });
 }
 
 const prompt = ai.definePrompt({

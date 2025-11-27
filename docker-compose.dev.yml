@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  resume-ai-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: resume-ai-dev
+    ports:
+      - "9002:9002"
+    environment:
+      - NODE_ENV=development
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    working_dir: /app
+    command: npm run dev
+    restart: unless-stopped
